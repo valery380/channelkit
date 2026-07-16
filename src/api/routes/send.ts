@@ -38,7 +38,7 @@ export function registerSendRoutes(app: Express, ctx: ServerContext): void {
       if (ctx.logger) {
         ctx.logger.log({
           id: randomUUID(),
-          timestamp: Math.floor(Date.now() / 1000),
+          timestamp: Date.now(),
           channel: channelName,
           from: 'system (async)',
           senderName: 'Async API',
@@ -58,7 +58,7 @@ export function registerSendRoutes(app: Express, ctx: ServerContext): void {
       if (ctx.logger) {
         ctx.logger.log({
           id: randomUUID(),
-          timestamp: Math.floor(Date.now() / 1000),
+          timestamp: Date.now(),
           channel: channelName,
           from: 'system (async)',
           senderName: 'Async API',

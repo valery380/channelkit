@@ -119,12 +119,14 @@ export class WhatsAppChannel extends Channel {
   private authDir: string;
   private reconnectAttempts = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private markRead = true;
   private static readonly MAX_RECONNECT_ATTEMPTS = 10;
 
   constructor(name: string, config: WhatsAppChannelConfig, authDir = DEFAULT_AUTH_DIR) {
     super(name, config);
     this.connected = false; // WhatsApp channels start disconnected until Baileys connects
     this.authDir = join(authDir, `whatsapp-${name}`);
+    this.markRead = config.mark_read !== false;
   }
 
   private scheduleReconnect(): void {
@@ -280,6 +282,11 @@ export class WhatsAppChannel extends Channel {
         }
         const unified = this.toUnified(msg, (msg as any).pushName);
         if (!unified) continue;
+
+        // Acknowledge the message so the sender sees ✓✓ (before media download, which can be slow)
+        if (this.markRead) {
+          this.sock.readMessages([msg.key]).catch(() => {});
+        }
 
         // Download media for messages with media content
         const mediaTypes = ['audio', 'image', 'video', 'document', 'sticker'] as const;

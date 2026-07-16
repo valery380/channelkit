@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { API, WS_URL, apiFetch, getToken } from '../api.js';
 
-export function useWebSocket(dispatch) {
+export function useWebSocket(dispatch, enabled = true) {
   const wsRef = useRef(null);
   const cancelledRef = useRef(false);
 
@@ -22,6 +22,7 @@ export function useWebSocket(dispatch) {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     cancelledRef.current = false;
 
     function connect() {
@@ -35,8 +36,8 @@ export function useWebSocket(dispatch) {
         dispatch({ type: 'SET_WS_CONNECTED', payload: true });
         // Backfill any entries we may have missed while disconnected.
         apiFetch(API + '/api/logs')
-          .then(r => r.json())
-          .then(data => dispatch({ type: 'MERGE_ENTRIES', payload: data }))
+          .then(r => (r.ok ? r.json() : []))
+          .then(data => dispatch({ type: 'MERGE_ENTRIES', payload: Array.isArray(data) ? data : [] }))
           .catch(() => {});
       };
 
@@ -115,5 +116,5 @@ export function useWebSocket(dispatch) {
       cancelledRef.current = true;
       if (wsRef.current) wsRef.current.close();
     };
-  }, [dispatch]);
+  }, [dispatch, enabled]);
 }

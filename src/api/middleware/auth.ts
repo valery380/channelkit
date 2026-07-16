@@ -89,7 +89,7 @@ export function adminAuthCheck(ctx: ServerContext) {
     const p = req.path;
     // Allow inbound webhooks, health check, static dashboard assets, QR page, and auth check
     if (p.startsWith('/inbound/') || p.startsWith('/api/send/') || p === '/api/health' || p === '/api/auth/check'
-        || p === '/qr' || p === '/dashboard' || p.startsWith('/dashboard/')
+        || p === '/qr' || p === '/dashboard' || p.startsWith('/dashboard/') || p === '/favicon.ico'
         || p.startsWith('/api/provision/')) {
       next(); return;
     }

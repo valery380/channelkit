@@ -372,16 +372,20 @@ export class ApiServer {
     }
 
     try {
+      // SIGTERM first so the other process can checkpoint its SQLite WAL;
+      // escalate to SIGKILL only if it hasn't released the port after ~4s.
       try {
-        execSync(`${lsof} -ti tcp:${port} | xargs kill -9 2>/dev/null`, { encoding: 'utf-8' });
+        execSync(`${lsof} -ti tcp:${port} | xargs kill 2>/dev/null`, { encoding: 'utf-8' });
       } catch {}
       console.log(`   Killed process on port ${port}. Waiting for port to be released...`);
       for (let i = 0; i < 20; i++) {
         await new Promise((r) => setTimeout(r, 500));
         if (!(await this.isPortInUse(port))) return true;
-        try {
-          execSync(`${lsof} -ti tcp:${port} | xargs kill -9 2>/dev/null`, { encoding: 'utf-8' });
-        } catch {}
+        if (i >= 8) {
+          try {
+            execSync(`${lsof} -ti tcp:${port} | xargs kill -9 2>/dev/null`, { encoding: 'utf-8' });
+          } catch {}
+        }
       }
       console.error(`   Port ${port} is still in use after waiting.`);
       return false;

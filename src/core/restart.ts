@@ -4,6 +4,14 @@ import { existsSync } from 'fs';
 import { Channel } from '../channels/base';
 
 export async function restartProcess(channels: Map<string, Channel>): Promise<void> {
+  // Under launchd with KeepAlive, self-spawning races the launchd respawn: both
+  // instances fight over the port and the conflict handler kill -9s one of them,
+  // which can corrupt the SQLite WAL. Just exit and let launchd do the respawn.
+  if ((process.env.XPC_SERVICE_NAME || '').startsWith('com.channelkit')) {
+    await Promise.allSettled([...channels.values()].map(ch => ch.disconnect()));
+    process.exit(0);
+  }
+
   const argv1 = process.argv[1] || '';
   const tsxBin = join(process.cwd(), 'node_modules', '.bin', 'tsx');
   const tsxCmd = existsSync(tsxBin) ? tsxBin : 'tsx';

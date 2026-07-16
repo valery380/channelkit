@@ -55,6 +55,7 @@ const RETENTION_DAYS = 30;
 
 export class Logger extends EventEmitter {
   private db: Database.Database;
+  private checkpointTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(dataDir: string = DEFAULT_DATA_DIR) {
     super();
@@ -66,6 +67,25 @@ export class Logger extends EventEmitter {
     this.db.pragma('journal_mode = WAL');
     this.init();
     this.cleanup();
+    this.checkpoint();
+
+    // Periodic WAL checkpoint so entries survive a hard kill (SIGKILL never flushes the WAL)
+    this.checkpointTimer = setInterval(() => this.checkpoint(), 5 * 60 * 1000);
+    this.checkpointTimer.unref?.();
+  }
+
+  /** Flush the WAL into the main DB file. */
+  checkpoint(): void {
+    try { this.db.pragma('wal_checkpoint(TRUNCATE)'); } catch {}
+  }
+
+  /** Checkpoint and close the DB. Call on graceful shutdown. */
+  close(): void {
+    if (this.checkpointTimer) {
+      clearInterval(this.checkpointTimer);
+      this.checkpointTimer = null;
+    }
+    try { this.db.close(); } catch {}
   }
 
   private init(): void {
@@ -104,10 +124,13 @@ export class Logger extends EventEmitter {
     try { this.db.exec('ALTER TABLE logs ADD COLUMN translated_text TEXT'); } catch {}
     try { this.db.exec('ALTER TABLE logs ADD COLUMN translated_language TEXT'); } catch {}
     try { this.db.exec('ALTER TABLE logs ADD COLUMN translate_error TEXT'); } catch {}
+
+    // Migration: normalize legacy second-based timestamps to milliseconds
+    try { this.db.exec('UPDATE logs SET timestamp = timestamp * 1000 WHERE timestamp < 1000000000000'); } catch {}
   }
 
   private cleanup(): void {
-    const cutoff = Math.floor(Date.now() / 1000) - (RETENTION_DAYS * 86400);
+    const cutoff = Date.now() - (RETENTION_DAYS * 86400 * 1000);
     const result = this.db.prepare('DELETE FROM logs WHERE timestamp < ?').run(cutoff);
     if (result.changes > 0) {
       console.log(`[logger] Cleaned up ${result.changes} log entries older than ${RETENTION_DAYS} days`);
