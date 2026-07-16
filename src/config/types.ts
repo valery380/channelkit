@@ -42,6 +42,7 @@ export interface ChannelConfig {
 export interface WhatsAppChannelConfig extends ChannelConfig {
   type: 'whatsapp';
   number?: string;
+  mark_read?: boolean;       // send read receipts for incoming messages (default true)
 }
 
 export interface TelegramChannelConfig extends ChannelConfig {

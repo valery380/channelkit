@@ -1,6 +1,6 @@
 {
   "name": "channelkit",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "A self-hosted messaging gateway that connects chat channels to any application via webhooks",
   "repository": {
     "type": "git",

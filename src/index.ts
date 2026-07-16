@@ -632,6 +632,7 @@ export class ChannelKit {
     }
     await this.apiServer.stop();
     await Promise.all(this.channels.map((ch) => ch.disconnect()));
+    this.logger.close();
   }
 }
 

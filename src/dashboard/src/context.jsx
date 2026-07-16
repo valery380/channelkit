@@ -31,7 +31,7 @@ function reducer(state, action) {
     case 'SET_ENTRIES':
       return { ...state, entries: action.payload };
     case 'MERGE_ENTRIES': {
-      const fetched = action.payload || [];
+      const fetched = Array.isArray(action.payload) ? action.payload : [];
       const byId = new Map();
       for (const e of fetched) if (e?.id) byId.set(e.id, e);
       for (const e of state.entries) {

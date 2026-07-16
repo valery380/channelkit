@@ -2,6 +2,7 @@ channels:
   main:
     type: whatsapp
     number: "+44..."
+    # mark_read: false     # disable read receipts (✓✓) for incoming messages (default: true)
 
   # support-bot:
   #   type: telegram

@@ -50,7 +50,7 @@ export function registerTools(mcp: McpServer, ctx: McpContext): void {
         if (ctx.logger) {
           ctx.logger.log({
             id: randomUUID(),
-            timestamp: Math.floor(Date.now() / 1000),
+            timestamp: Date.now(),
             channel: channelName,
             from: 'system (mcp)',
             senderName: 'MCP',

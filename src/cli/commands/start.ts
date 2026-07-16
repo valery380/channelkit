@@ -146,7 +146,7 @@ export async function startCommand(configPath: string, opts: { tunnel?: boolean;
 
   const kit = new ChannelKit(config, configPath);
 
-  process.on('SIGINT', () => {
+  const shutdown = () => {
     console.log(c('yellow', '\n  Shutting down...'));
     kit.stop().finally(() => {
       console.log(c('green', '  Done. Bye! 👋\n'));
@@ -156,7 +156,9 @@ export async function startCommand(configPath: string, opts: { tunnel?: boolean;
       console.log(c('dim', '  Force exit.'));
       process.exit(0);
     }, 3000);
-  });
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown); // launchd sends SIGTERM on stop/restart
 
   await kit.start();
 

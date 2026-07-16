@@ -112,8 +112,8 @@ export default function App() {
       .catch(() => setAuthState('ok')); // If server unreachable, show dashboard (will reconnect)
   }, []);
 
-  useWebSocket(dispatch);
-  useStats(dispatch);
+  useWebSocket(dispatch, authState === 'ok');
+  useStats(dispatch, authState === 'ok');
 
   // Hash routing
   useEffect(() => {
