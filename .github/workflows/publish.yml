@@ -17,11 +17,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           registry-url: https://registry.npmjs.org
 
-      # Trusted Publishing requires npm >= 11.5.1 (newer than what Node 20 ships).
-      - run: npm install -g npm@latest
+      # Trusted Publishing requires npm >= 11.5.1. Pin the major: npm@latest broke
+      # this job when npm 12 dropped support for the runner's Node version.
+      - run: npm install -g npm@11
 
       - run: npm ci
       - run: npm run build
